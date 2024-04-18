@@ -4,49 +4,34 @@
     "parameters": {
         "PlaybookName": {
             "defaultValue": "Sample-STAT-Triage",
-            "type": "String"
+            "type": "string"
+        },
+        "STAT_Connection_resourceId": {
+            "type": "string"
         },
         "STAT_Connector_resourceId": {
-            "defaultValue": "",
-            "type": "String"
+            "type": "string"
         },
-        "STAT_Coordinator_Trigger_resourceId": {
-            "defaultValue": "",
+        "STAT_Function_Name": {
             "type": "string"
         }
     },
     "variables": {
-        "AzureSentinelConnectionName": "[concat('azuresentinel-', parameters('PlaybookName'))]",
-        "STATConnectionName": "[concat('STAT-', parameters('PlaybookName'))]"
+        "SentinelConnectionName": "[concat(parameters('PlaybookName'), '-sentinel')]"
     },
     "resources": [
         {
             "type": "Microsoft.Web/connections",
             "apiVersion": "2016-06-01",
-            "name": "[variables('AzureSentinelConnectionName')]",
+            "name": "[variables('SentinelConnectionName')]",
             "location": "[resourceGroup().location]",
             "kind": "V1",
             "properties": {
-                "displayName": "[variables('AzureSentinelConnectionName')]",
+                "displayName": "[variables('SentinelConnectionName')]",
                 "customParameterValues": {},
                 "parameterValueType": "Alternative",
                 "api": {
                     "id": "[concat('/subscriptions/', subscription().subscriptionId, '/providers/Microsoft.Web/locations/', resourceGroup().location, '/managedApis/azuresentinel')]"
-                }
-            }
-        },
-        {
-            "type": "Microsoft.Web/connections",
-            "apiVersion": "2016-06-01",
-            "name": "[variables('STATConnectionName')]",
-            "location": "[resourceGroup().location]",
-            "kind": "V1",
-            "properties": {
-                "displayName": "[variables('STATConnectionName')]",
-                "customParameterValues": {},
-                "api": {
-                    "id": "[parameters('STAT_Connector_resourceId')]",
-                    "type": "Microsoft.Web/customApis"
                 }
             }
         },
@@ -56,8 +41,7 @@
             "name": "[parameters('PlaybookName')]",
             "location": "[resourceGroup().location]",
             "dependsOn": [
-                "[resourceId('Microsoft.Web/connections', variables('AzureSentinelConnectionName'))]",
-                "[resourceId('Microsoft.Web/connections', variables('STATConnectionName'))]"
+                "[resourceId('Microsoft.Web/connections', variables('SentinelConnectionName'))]"
             ],
             "identity": {
                 "type": "SystemAssigned"
@@ -73,7 +57,7 @@
                             "type": "Object"
                         },
                         "PlaybookVersion": {
-                            "defaultValue": "0.1.0",
+                            "defaultValue": "1.5.6",
                             "type": "String"
                         },
                         "PlaybookInternalName": {
@@ -111,24 +95,16 @@
                             "type": "ApiConnection",
                             "inputs": {
                                 "body": {
-                                    "BaseModuleBody": "@{body('Base_Module')}",
-                                    "LookbackInDays": 14,
-                                    "MFAFailureLookup": false,
-                                    "MFAFraudLookup": true
+                                    "BaseModuleBody": "@body('Base_Module')",
+                                    "LookbackInDays": 14
                                 },
                                 "host": {
                                     "connection": {
-                                        "name": "@parameters('$connections')['SentinelTriageAssistant']['connectionId']"
+                                        "name": "@parameters('$connections')['SentinelTriageAssistantv2']['connectionId']"
                                     }
                                 },
                                 "method": "post",
-                                "path": "[concat('/workflows/', string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, '/')[4]), '/triggers/manual/paths/invoke/func/aadrisks')]",
-                                "queries": {
-                                    "api-version": "2016-10-01",
-                                    "sig": "[string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, 'sig=')[1])]",
-                                    "sp": "/triggers/manual/run",
-                                    "sv": "1.0"
-                                }
+                                "path": "/api/modules/aadrisks"
                             }
                         },
                         "Base_Module": {
@@ -136,23 +112,15 @@
                             "type": "ApiConnection",
                             "inputs": {
                                 "body": {
-                                    "Entities": "@triggerBody()?['object']?['properties']?['relatedEntities']",
-                                    "IncidentARMId": "@triggerBody()?['object']?['id']",
-                                    "WorkspaceId": "@triggerBody()?['workspaceId']"
+                                    "Body": "@triggerBody()"
                                 },
                                 "host": {
                                     "connection": {
-                                        "name": "@parameters('$connections')['SentinelTriageAssistant']['connectionId']"
+                                        "name": "@parameters('$connections')['SentinelTriageAssistantv2']['connectionId']"
                                     }
                                 },
                                 "method": "post",
-                                "path": "[concat('/workflows/', string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, '/')[4]), '/triggers/manual/paths/invoke/func/base')]",
-                                "queries": {
-                                    "api-version": "2016-10-01",
-                                    "sig": "[string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, 'sig=')[1])]",
-                                    "sp": "/triggers/manual/run",
-                                    "sv": "1.0"
-                                }
+                                "path": "/api/modules/base"
                             }
                         },
                         "Condition": {
@@ -242,22 +210,16 @@
                             "type": "ApiConnection",
                             "inputs": {
                                 "body": {
-                                    "BaseModuleBody": "@{body('Base_Module')}",
+                                    "BaseModuleBody": "@body('Base_Module')",
                                     "LookbackInDays": 14
                                 },
                                 "host": {
                                     "connection": {
-                                        "name": "@parameters('$connections')['SentinelTriageAssistant']['connectionId']"
+                                        "name": "@parameters('$connections')['SentinelTriageAssistantv2']['connectionId']"
                                     }
                                 },
                                 "method": "post",
-                                "path": "[concat('/workflows/', string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, '/')[4]), '/triggers/manual/paths/invoke/func/relatedalerts')]",
-                                "queries": {
-                                    "api-version": "2016-10-01",
-                                    "sig": "[string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, 'sig=')[1])]",
-                                    "sp": "/triggers/manual/run",
-                                    "sv": "1.0"
-                                }
+                                "path": "/api/modules/relatedalerts"
                             }
                         },
                         "Risk_Scoring_Module": {
@@ -275,7 +237,7 @@
                             "type": "ApiConnection",
                             "inputs": {
                                 "body": {
-                                    "BaseModuleBody": "@{body('Base_Module')}",
+                                    "BaseModuleBody": "@body('Base_Module')",
                                     "ScoringData": [
                                         {
                                             "ModuleBody": "@body('AAD_Risks_Module')",
@@ -299,17 +261,11 @@
                                 },
                                 "host": {
                                     "connection": {
-                                        "name": "@parameters('$connections')['SentinelTriageAssistant']['connectionId']"
+                                        "name": "@parameters('$connections')['SentinelTriageAssistantv2']['connectionId']"
                                     }
                                 },
                                 "method": "post",
-                                "path": "[concat('/workflows/', string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, '/')[4]), '/triggers/manual/paths/invoke/func/scoring')]",
-                                "queries": {
-                                    "api-version": "2016-10-01",
-                                    "sig": "[string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, 'sig=')[1])]",
-                                    "sp": "/triggers/manual/run",
-                                    "sv": "1.0"
-                                }
+                                "path": "/api/modules/scoring"
                             }
                         },
                         "Threat_Intel_Module": {
@@ -321,21 +277,15 @@
                             "type": "ApiConnection",
                             "inputs": {
                                 "body": {
-                                    "BaseModuleBody": "@{body('Base_Module')}"
+                                    "BaseModuleBody": "@body('Base_Module')"
                                 },
                                 "host": {
                                     "connection": {
-                                        "name": "@parameters('$connections')['SentinelTriageAssistant']['connectionId']"
+                                        "name": "@parameters('$connections')['SentinelTriageAssistantv2']['connectionId']"
                                     }
                                 },
                                 "method": "post",
-                                "path": "[concat('/workflows/', string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, '/')[4]), '/triggers/manual/paths/invoke/func/threatintel')]",
-                                "queries": {
-                                    "api-version": "2016-10-01",
-                                    "sig": "[string(split(listCallbackUrl(parameters('STAT_Coordinator_Trigger_resourceId'), '2017-07-01').value, 'sig=')[1])]",
-                                    "sp": "/triggers/manual/run",
-                                    "sv": "1.0"
-                                }
+                                "path": "/api/modules/threatintel"
                             }
                         }
                     },
@@ -345,8 +295,8 @@
                     "$connections": {
                         "value": {
                             "azuresentinel": {
-                                "connectionId": "[resourceId('Microsoft.Web/connections', variables('AzureSentinelConnectionName'))]",
-                                "connectionName": "[variables('AzureSentinelConnectionName')]",
+                                "connectionId": "[resourceId('Microsoft.Web/connections', variables('SentinelConnectionName'))]",
+                                "connectionName": "[variables('SentinelConnectionName')]",
                                 "id": "[concat('/subscriptions/', subscription().subscriptionId, '/providers/Microsoft.Web/locations/', resourceGroup().location, '/managedApis/azuresentinel')]",
                                 "connectionProperties": {
                                     "authentication": {
@@ -354,9 +304,9 @@
                                     }
                                 }
                             },
-                            "SentinelTriageAssistant": {
-                                "connectionId": "[resourceId('Microsoft.Web/connections', variables('STATConnectionName'))]",
-                                "connectionName": "[variables('AzureSentinelConnectionName')]",
+                            "SentinelTriageAssistantv2": {
+                                "connectionId": "[parameters('STAT_Connection_resourceId')]",
+                                "connectionName": "[parameters('STAT_Function_Name')]",
                                 "id": "[parameters('STAT_Connector_resourceId')]"
                             }
                         }
