@@ -852,8 +852,8 @@
         "location": "[resourceGroup().location]",
         "apiVersion": "2021-03-08",
         "tags": {
-          "creation_date": "[utcNow('yyyy-MM-dd')]",
-          "managed_by_terraform": "true"
+          "creation_date": "2026-04-22",
+          "managed_by_terraform": "false"
         },
         "dependsOn": [],
         "kind": "shared",

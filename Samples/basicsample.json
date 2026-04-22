@@ -27,8 +27,8 @@
             "location": "[resourceGroup().location]",
             "kind": "V1",
             "tags": {
-                "creation_date": "[utcNow('yyyy-MM-dd')]",
-                "managed_by_terraform": "true"
+                "creation_date": "2026-04-22",
+                "managed_by_terraform": "false"
             },
             "properties": {
                 "displayName": "[variables('SentinelConnectionName')]",
@@ -45,8 +45,8 @@
             "name": "[parameters('PlaybookName')]",
             "location": "[resourceGroup().location]",
             "tags": {
-                "creation_date": "[utcNow('yyyy-MM-dd')]",
-                "managed_by_terraform": "true"
+                "creation_date": "2026-04-22",
+                "managed_by_terraform": "false"
             },
             "dependsOn": [
                 "[resourceId('Microsoft.Web/connections', variables('SentinelConnectionName'))]"
