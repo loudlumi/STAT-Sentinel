@@ -137,7 +137,8 @@
             },
             "properties": {
                 "allowBlobPublicAccess": false,
-                "publicNetworkAccess": "Disabled"
+                "publicNetworkAccess": "Disabled",
+                "minimumTlsVersion": "TLS1_2"
             }
         },
         {
