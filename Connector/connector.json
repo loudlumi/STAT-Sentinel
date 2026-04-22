@@ -38,6 +38,10 @@
             "apiVersion": "2016-06-01",
             "name": "[parameters('CustomConnectorName')]",
             "location": "[resourceGroup().location]",
+            "tags": {
+                "creation_date": "[utcNow('yyyy-MM-dd')]",
+                "managed_by_terraform": "true"
+            },
             "properties": {
                 "connectionParameters": {
                     "api_key": {
@@ -2698,6 +2702,10 @@
             "apiVersion": "2016-06-01",
             "name": "[parameters('STATFunctionName')]",
             "location": "[resourceGroup().location]",
+            "tags": {
+                "creation_date": "[utcNow('yyyy-MM-dd')]",
+                "managed_by_terraform": "true"
+            },
             "dependsOn": [
                 "[resourceId('Microsoft.Web/customApis', parameters('CustomConnectorName'))]"
             ],

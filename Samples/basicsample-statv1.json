@@ -24,6 +24,10 @@
             "name": "[variables('AzureSentinelConnectionName')]",
             "location": "[resourceGroup().location]",
             "kind": "V1",
+            "tags": {
+                "creation_date": "[utcNow('yyyy-MM-dd')]",
+                "managed_by_terraform": "true"
+            },
             "properties": {
                 "displayName": "[variables('AzureSentinelConnectionName')]",
                 "customParameterValues": {},
@@ -39,6 +43,10 @@
             "name": "[variables('STATConnectionName')]",
             "location": "[resourceGroup().location]",
             "kind": "V1",
+            "tags": {
+                "creation_date": "[utcNow('yyyy-MM-dd')]",
+                "managed_by_terraform": "true"
+            },
             "properties": {
                 "displayName": "[variables('STATConnectionName')]",
                 "customParameterValues": {},
@@ -53,6 +61,10 @@
             "apiVersion": "2017-07-01",
             "name": "[parameters('PlaybookName')]",
             "location": "[resourceGroup().location]",
+            "tags": {
+                "creation_date": "[utcNow('yyyy-MM-dd')]",
+                "managed_by_terraform": "true"
+            },
             "dependsOn": [
                 "[resourceId('Microsoft.Web/connections', variables('AzureSentinelConnectionName'))]",
                 "[resourceId('Microsoft.Web/connections', variables('STATConnectionName'))]"

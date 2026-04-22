@@ -88,6 +88,10 @@
             "name": "[parameters('STATFunctionName')]",
             "location": "[parameters('location')]",
             "kind": "functionapp,linux",
+            "tags": {
+                "creation_date": "[utcNow('yyyy-MM-dd')]",
+                "managed_by_terraform": "true"
+            },
             "identity": {
                 "type": "SystemAssigned"
             },

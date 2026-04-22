@@ -114,11 +114,11 @@
     "variables": {
         "functionName": "[if(equals(parameters('NamingType'), 'custom'), parameters('STATFunctionName'), format('stat-{0}', uniqueString(resourceGroup().id)))]",
         "storageAccountName": "[if(equals(parameters('NamingType'), 'custom'), parameters('STATStorageName'), format('stat{0}', uniqueString(resourceGroup().id)))]",
-        "SPFunctionTemplate": "[concat('https://github.com/briandelmsft/SentinelAutomationModules/raw/', parameters('DeploymentBranch'), '/Function/ServicePrincipalIdentity.json')]",
-        "UserIdFunctionTemplate": "[concat('https://github.com/briandelmsft/SentinelAutomationModules/raw/', parameters('DeploymentBranch'), '/Function/UserAssignedIdentity.json')]",
-        "SystemIdFunctionTemplate": "[concat('https://github.com/briandelmsft/SentinelAutomationModules/raw/', parameters('DeploymentBranch'), '/Function/SystemIdentity.json')]",
-        "ConnectorTemplate": "[concat('https://github.com/briandelmsft/SentinelAutomationModules/raw/', parameters('DeploymentBranch'), '/Connector/connector.json')]",
-        "BasicSampleTemplate": "[concat('https://github.com/briandelmsft/SentinelAutomationModules/raw/', parameters('DeploymentBranch'), '/Samples/basicsample.json')]",
+        "SPFunctionTemplate": "[concat('https://github.com/loudlumi/STAT-Sentinel/raw/', parameters('DeploymentBranch'), '/Function/ServicePrincipalIdentity.json')]",
+        "UserIdFunctionTemplate": "[concat('https://github.com/loudlumi/STAT-Sentinel/raw/', parameters('DeploymentBranch'), '/Function/UserAssignedIdentity.json')]",
+        "SystemIdFunctionTemplate": "[concat('https://github.com/loudlumi/STAT-Sentinel/raw/', parameters('DeploymentBranch'), '/Function/SystemIdentity.json')]",
+        "ConnectorTemplate": "[concat('https://github.com/loudlumi/STAT-Sentinel/raw/', parameters('DeploymentBranch'), '/Connector/connector.json')]",
+        "BasicSampleTemplate": "[concat('https://github.com/loudlumi/STAT-Sentinel/raw/', parameters('DeploymentBranch'), '/Samples/basicsample.json')]",
         "AADTenantId": "[subscription().tenantId]"
     },
     "resources": [
@@ -131,8 +131,13 @@
                 "name": "[parameters('storageAccountType')]"
             },
             "kind": "Storage",
+            "tags": {
+                "creation_date": "[utcNow('yyyy-MM-dd')]",
+                "managed_by_terraform": "true"
+            },
             "properties": {
-                "allowBlobPublicAccess": false
+                "allowBlobPublicAccess": false,
+                "publicNetworkAccess": "Disabled"
             }
         },
         {
